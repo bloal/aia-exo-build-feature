@@ -1,13 +1,21 @@
 'use client';
-import { useActionState } from 'react';
+import { useActionState, useMemo } from 'react';
 import { parseReviews, type ParseResult } from './actions';
 import { AverageRating } from '@/components/average-rating';
+import { MonthlyDelta } from '@/components/monthly-delta';
+import { StarBreakdown } from '@/components/star-breakdown';
+import { MonthlyChart } from '@/components/monthly-chart';
+import { ReviewHighlightCards } from '@/components/review-highlight-cards';
+import { computeAverageRating } from '@/lib/reviews';
 
 export default function Home() {
   const [state, action, pending] = useActionState<ParseResult | null, FormData>(
     parseReviews,
     null,
   );
+
+  const reviews = state?.ok ? state.reviews : null;
+  const averageRating = useMemo(() => (reviews ? computeAverageRating(reviews) : 0), [reviews]);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-12 px-6 py-16 sm:py-24">
@@ -44,11 +52,14 @@ export default function Home() {
         )}
       </form>
 
-      {state?.ok && (
-        <AverageRating
-          averageRating={state.averageRating}
-          totalReviews={state.totalReviews}
-        />
+      {reviews && (
+        <>
+          <AverageRating averageRating={averageRating} totalReviews={reviews.length} />
+          <MonthlyDelta reviews={reviews} />
+          <StarBreakdown reviews={reviews} />
+          <MonthlyChart reviews={reviews} />
+          <ReviewHighlightCards reviews={reviews} />
+        </>
       )}
     </main>
   );

@@ -1,9 +1,9 @@
 'use server';
 import { extractReviewsFromZip } from '@/lib/parse-takeout';
-import { computeAverageRating } from '@/lib/reviews';
+import type { Review } from '@/lib/reviews';
 
 export type ParseResult =
-  | { ok: true; averageRating: number; totalReviews: number }
+  | { ok: true; reviews: Review[] }
   | { ok: false; error: string };
 
 export async function parseReviews(
@@ -23,11 +23,7 @@ export async function parseReviews(
         error: 'Aucune review trouvée dans ce ZIP. Vérifie que c’est bien un export Google Takeout « Fiche d’établissement ».',
       };
     }
-    return {
-      ok: true,
-      averageRating: computeAverageRating(reviews),
-      totalReviews: reviews.length,
-    };
+    return { ok: true, reviews };
   } catch {
     return {
       ok: false,
